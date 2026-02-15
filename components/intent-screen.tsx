@@ -8,10 +8,16 @@ import {
   Briefcase,
   Landmark,
   PenLine,
-  Building2,
+  Info,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { DETECTED_FORM } from "@/lib/mock-form-data"
 
 interface IntentOption {
@@ -64,29 +70,49 @@ export function IntentScreen({ onConfirm }: IntentScreenProps) {
           <h1 className="mb-2 text-2xl font-bold text-foreground text-balance">
             Based on your document, we think you want to...
           </h1>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            We detected a{" "}
-            <span className="font-medium text-foreground">
-              {DETECTED_FORM.formCode}
-            </span>{" "}
-            form. Select the scenario that best describes your situation so we
-            can tailor the experience.
-          </p>
+          <div className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
+            <span>
+              We detected a{" "}
+              <span className="font-medium text-foreground">
+                {DETECTED_FORM.formCode}
+              </span>{" "}
+              form.
+            </span>
+            <TooltipProvider delayDuration={200}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="inline-flex cursor-help items-center gap-1 rounded-md bg-primary/8 px-1.5 py-0.5 text-xs font-medium text-primary">
+                    <Info className="h-3 w-3" />
+                    Likely requested by your employer
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="max-w-[260px]">
+                  <p className="text-xs leading-relaxed">
+                    Companies commonly request the W-9 before issuing your first
+                    payment or at the start of a fiscal year.
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
         </div>
 
-        {/* Intent options */}
-        <div className="mb-5 space-y-2.5">
-          {INTENT_OPTIONS.map((option) => {
+        {/* Grouped intent options */}
+        <div className="mb-6 overflow-hidden rounded-xl border border-border bg-card">
+          {INTENT_OPTIONS.map((option, index) => {
             const isSelected = selected === option.id
+            const isLast = index === INTENT_OPTIONS.length - 1
             return (
               <button
                 key={option.id}
                 type="button"
                 onClick={() => setSelected(option.id)}
-                className={`group flex w-full items-start gap-4 rounded-xl border px-5 py-4 text-left transition-all ${
+                className={`group flex w-full items-start gap-4 px-5 py-4 text-left transition-all ${
+                  !isLast ? "border-b border-border/60" : ""
+                } ${
                   isSelected
-                    ? "border-primary/40 bg-primary/[0.04] shadow-sm"
-                    : "border-border/70 bg-card hover:border-border hover:bg-secondary/30"
+                    ? "bg-primary/[0.04]"
+                    : "hover:bg-secondary/30"
                 }`}
               >
                 {/* Radio indicator */}
@@ -129,19 +155,8 @@ export function IntentScreen({ onConfirm }: IntentScreenProps) {
           })}
         </div>
 
-        {/* Context hint -- moved from confirmation screen */}
-        <div className="mb-4 flex items-center gap-3 rounded-xl border border-border/60 bg-card px-5 py-3.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
-            <Building2 className="h-4 w-4" />
-          </div>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            <span className="font-medium text-foreground">Likely requested by your employer or client.</span>{" "}
-            Companies use the W-9 before issuing your first payment or at the start of a fiscal year.
-          </p>
-        </div>
-
         {/* Custom instructions textarea */}
-        <div className="mb-8 rounded-xl border border-border/60 bg-card px-5 py-4">
+        <div className="mb-8 rounded-xl border border-border bg-card px-5 py-4">
           <div className="mb-2.5 flex items-center gap-2">
             <FileText className="h-4 w-4 text-muted-foreground" />
             <p className="text-sm font-medium text-foreground">
