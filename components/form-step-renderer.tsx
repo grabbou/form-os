@@ -4,9 +4,20 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { HelpCircle } from "lucide-react"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import type { FormField } from "@/lib/mock-form-data"
 
 interface FormStepRendererProps {
@@ -15,57 +26,100 @@ interface FormStepRendererProps {
   onChange: (fieldId: string, value: string) => void
 }
 
-export function FormStepRenderer({ fields, values, onChange }: FormStepRendererProps) {
+export function FormStepRenderer({
+  fields,
+  values,
+  onChange,
+}: FormStepRendererProps) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {fields.map((field, index) => (
         <div
           key={field.id}
           className="animate-fade-in"
-          style={{ animationDelay: `${index * 60}ms` }}
+          style={{ animationDelay: `${index * 80}ms` }}
         >
           {field.type === "checkbox" ? (
-            <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-4">
+            <label
+              htmlFor={field.id}
+              className="flex cursor-pointer items-start gap-4 rounded-xl border border-border bg-background p-5 transition-colors hover:border-primary/30 hover:bg-primary/[0.02]"
+            >
               <Checkbox
                 id={field.id}
                 checked={values[field.id] === "true"}
-                onCheckedChange={(checked) => onChange(field.id, String(checked))}
+                onCheckedChange={(checked) =>
+                  onChange(field.id, String(checked))
+                }
                 className="mt-0.5"
               />
-              <Label htmlFor={field.id} className="cursor-pointer text-sm leading-relaxed text-foreground">
+              <span className="text-sm leading-relaxed text-foreground">
                 {field.label}
-                {field.required && <span className="ml-1 text-destructive">*</span>}
-              </Label>
-            </div>
+                {field.required && (
+                  <span className="ml-1 text-destructive">*</span>
+                )}
+              </span>
+            </label>
           ) : (
             <div>
-              <div className="mb-1.5 flex items-center gap-1.5">
-                <Label htmlFor={field.id} className="text-sm font-medium text-foreground">
+              <div className="mb-2 flex items-center gap-1.5">
+                <Label
+                  htmlFor={field.id}
+                  className="text-sm font-medium text-foreground"
+                >
                   {field.label}
-                  {field.required && <span className="ml-0.5 text-destructive">*</span>}
+                  {field.required && (
+                    <span className="ml-0.5 text-destructive">*</span>
+                  )}
                 </Label>
                 {field.helpText && (
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <HelpCircle className="h-3.5 w-3.5 cursor-help text-muted-foreground" />
+                        <button
+                          type="button"
+                          className="inline-flex"
+                          aria-label={`Help for ${field.label}`}
+                        >
+                          <HelpCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-primary transition-colors" />
+                        </button>
                       </TooltipTrigger>
-                      <TooltipContent side="right" className="max-w-xs">
-                        <p className="text-xs">{field.helpText}</p>
+                      <TooltipContent
+                        side="top"
+                        className="max-w-[280px]"
+                      >
+                        <p className="text-xs leading-relaxed">
+                          {field.helpText}
+                        </p>
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
                 )}
               </div>
 
+              {field.helpText && (
+                <p className="mb-2.5 text-xs text-muted-foreground leading-relaxed">
+                  {field.helpText}
+                </p>
+              )}
+
               {field.type === "select" ? (
-                <Select value={values[field.id] || ""} onValueChange={(v) => onChange(field.id, v)}>
-                  <SelectTrigger id={field.id} className="h-11 rounded-xl bg-card">
-                    <SelectValue placeholder={`Select ${field.label.toLowerCase()}`} />
+                <Select
+                  value={values[field.id] || ""}
+                  onValueChange={(v) => onChange(field.id, v)}
+                >
+                  <SelectTrigger
+                    id={field.id}
+                    className="h-12 rounded-xl bg-background text-sm"
+                  >
+                    <SelectValue
+                      placeholder={`Select ${field.label.toLowerCase()}`}
+                    />
                   </SelectTrigger>
                   <SelectContent>
                     {field.options?.map((opt) => (
-                      <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                      <SelectItem key={opt} value={opt}>
+                        {opt}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -75,7 +129,7 @@ export function FormStepRenderer({ fields, values, onChange }: FormStepRendererP
                   placeholder={field.placeholder}
                   value={values[field.id] || ""}
                   onChange={(e) => onChange(field.id, e.target.value)}
-                  className="min-h-[100px] rounded-xl bg-card"
+                  className="min-h-[100px] rounded-xl bg-background text-sm"
                 />
               ) : (
                 <Input
@@ -84,7 +138,7 @@ export function FormStepRenderer({ fields, values, onChange }: FormStepRendererP
                   placeholder={field.placeholder}
                   value={values[field.id] || ""}
                   onChange={(e) => onChange(field.id, e.target.value)}
-                  className="h-11 rounded-xl bg-card"
+                  className="h-12 rounded-xl bg-background text-sm"
                 />
               )}
             </div>

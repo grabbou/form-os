@@ -6,12 +6,15 @@ import {
   ArrowRight,
   User,
   MapPin,
-  Briefcase,
+  Tag,
   FileText,
+  Shield,
+  Pen,
+  Building,
   Check,
+  Info,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
 import { MOCK_FORM_STEPS } from "@/lib/mock-form-data"
 import { FormStepRenderer } from "@/components/form-step-renderer"
 import { QAPanel } from "@/components/qa-panel"
@@ -19,8 +22,11 @@ import { QAPanel } from "@/components/qa-panel"
 const ICON_MAP: Record<string, React.ElementType> = {
   user: User,
   "map-pin": MapPin,
-  briefcase: Briefcase,
+  tag: Tag,
   "file-text": FileText,
+  shield: Shield,
+  pen: Pen,
+  building: Building,
 }
 
 interface FormFlowScreenProps {
@@ -34,7 +40,7 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
 
   const step = MOCK_FORM_STEPS[currentStep]
   const totalSteps = MOCK_FORM_STEPS.length
-  const progress = ((currentStep + 1) / totalSteps) * 100
+  const progressPercent = ((currentStep + 1) / totalSteps) * 100
 
   const handleFieldChange = (fieldId: string, value: string) => {
     setFormValues((prev) => ({ ...prev, [fieldId]: value }))
@@ -64,26 +70,29 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
               <FileText className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-foreground">FormFlow AI</p>
-              <p className="text-xs text-muted-foreground">W-9 Tax Form 2026</p>
+              <p className="text-sm font-semibold text-foreground">W-9 Form</p>
+              <p className="text-xs text-muted-foreground">IRS Tax Identification</p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-medium text-muted-foreground">
-              Step {currentStep + 1} of {totalSteps}
-            </span>
-          </div>
+          <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground">
+            {currentStep + 1} / {totalSteps}
+          </span>
         </div>
-        <Progress value={progress} className="h-1 rounded-none" />
+        {/* Progress bar */}
+        <div className="h-1 bg-secondary">
+          <div
+            className="h-full rounded-r-full bg-primary transition-all duration-500 ease-out"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
       </header>
 
       {/* Main content */}
       <main className="flex-1">
-        <div className="mx-auto max-w-2xl px-4 py-8 md:px-6">
-          {/* Step indicator pills */}
-          <div className="mb-8 flex items-center gap-2 overflow-x-auto pb-2">
+        <div className="mx-auto max-w-xl px-4 py-8 md:px-6 md:py-12">
+          {/* Step pills - compact */}
+          <div className="mb-8 flex items-center gap-1.5 overflow-x-auto pb-1">
             {MOCK_FORM_STEPS.map((s, i) => {
-              const Icon = ICON_MAP[s.icon] || FileText
               const isActive = i === currentStep
               const isComplete = i < currentStep
               return (
@@ -91,40 +100,54 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
                   key={s.id}
                   onClick={() => i <= currentStep && setCurrentStep(i)}
                   disabled={i > currentStep}
-                  className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
+                  aria-label={`Step ${i + 1}: ${s.title}`}
+                  className={`flex h-2 shrink-0 rounded-full transition-all duration-300 ${
                     isActive
-                      ? "bg-primary text-primary-foreground shadow-sm"
+                      ? "w-8 bg-primary"
                       : isComplete
-                      ? "bg-success/10 text-success cursor-pointer hover:bg-success/20"
-                      : "bg-secondary text-muted-foreground cursor-not-allowed"
+                      ? "w-5 bg-success cursor-pointer"
+                      : "w-5 bg-border cursor-not-allowed"
                   }`}
-                >
-                  {isComplete ? (
-                    <Check className="h-3 w-3" />
-                  ) : (
-                    <Icon className="h-3 w-3" />
-                  )}
-                  <span className="hidden sm:inline">{s.title}</span>
-                </button>
+                />
               )
             })}
           </div>
 
-          {/* Step header */}
+          {/* Step header with context */}
           <div className="mb-6 animate-fade-in" key={step.id}>
-            <div className="mb-4 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="mb-2 flex items-center gap-2">
+              <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+                {step.subtitle}
+              </span>
+            </div>
+            <div className="flex items-start gap-3.5 mb-4">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <StepIcon className="h-5 w-5" />
               </div>
               <div>
                 <h2 className="text-xl font-bold text-foreground">{step.title}</h2>
-                <p className="text-sm text-muted-foreground">{step.description}</p>
+                <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
+                  {step.description}
+                </p>
               </div>
             </div>
+
+            {/* Context note */}
+            {step.contextNote && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-primary/15 bg-primary/[0.03] px-4 py-3">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {step.contextNote}
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Form fields */}
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm md:p-7" key={`form-${step.id}`}>
+          <div
+            className="mb-8 rounded-2xl border border-border bg-card p-6 shadow-sm md:p-8"
+            key={`form-${step.id}`}
+          >
             <FormStepRenderer
               fields={step.fields}
               values={formValues}
@@ -133,7 +156,7 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
           </div>
 
           {/* Navigation */}
-          <div className="mt-6 flex items-center justify-between">
+          <div className="flex items-center justify-between">
             <Button
               variant="ghost"
               onClick={handleBack}
@@ -144,8 +167,17 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
               Back
             </Button>
             <Button onClick={handleNext} className="gap-2 px-6">
-              {currentStep === totalSteps - 1 ? "Review & Submit" : "Continue"}
-              <ArrowRight className="h-4 w-4" />
+              {currentStep === totalSteps - 1 ? (
+                <>
+                  Review & Submit
+                  <Check className="h-4 w-4" />
+                </>
+              ) : (
+                <>
+                  Continue
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
             </Button>
           </div>
         </div>
