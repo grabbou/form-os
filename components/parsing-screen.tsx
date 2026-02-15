@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Check, FileText, Loader2 } from "lucide-react"
+import { Check, FileSearch, Loader2 } from "lucide-react"
 import { PARSING_STEPS } from "@/lib/mock-form-data"
 
 interface ParsingScreenProps {
@@ -21,15 +21,15 @@ export function ParsingScreen({ fileName, onComplete }: ParsingScreenProps) {
     let elapsed = 0
 
     progressInterval = setInterval(() => {
-      elapsed += 50
+      elapsed += 40
       setProgress(Math.min((elapsed / totalDuration) * 100, 100))
-    }, 50)
+    }, 40)
 
     const runSteps = (step: number) => {
       if (step >= PARSING_STEPS.length) {
         clearInterval(progressInterval)
         setProgress(100)
-        setTimeout(onComplete, 600)
+        setTimeout(onComplete, 500)
         return
       }
       setCurrentStep(step)
@@ -47,60 +47,53 @@ export function ParsingScreen({ fileName, onComplete }: ParsingScreenProps) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
       <div className="mx-auto w-full max-w-md animate-fade-in">
-        {/* Document icon with scanning effect */}
-        <div className="relative mx-auto mb-10 flex h-28 w-28 items-center justify-center">
-          <div className="absolute inset-0 rounded-3xl bg-primary/10" />
-          <div className="absolute inset-0 rounded-3xl animate-pulse-ring border-2 border-primary/20" />
-          <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-            <FileText className="h-8 w-8" />
+        {/* Animated icon */}
+        <div className="relative mx-auto mb-10 flex h-24 w-24 items-center justify-center">
+          <div className="absolute inset-0 rounded-3xl bg-primary/8" />
+          <div className="absolute inset-0 rounded-3xl animate-pulse-ring border-2 border-primary/15" />
+          <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
+            <FileSearch className="h-7 w-7" />
           </div>
-          <div className="absolute inset-x-4 top-4 h-0.5 animate-scan-line rounded-full bg-primary/40" />
         </div>
 
-        {/* File name */}
+        {/* Title */}
         <div className="mb-8 text-center">
-          <h2 className="mb-2 text-2xl font-bold text-foreground text-balance">Understanding Your Document</h2>
-          <p className="mb-4 text-sm text-muted-foreground leading-relaxed">
-            We are reading and analyzing your form to build a personalized fill experience.
+          <h2 className="mb-2 text-2xl font-bold text-foreground text-balance">
+            Understanding Your Document
+          </h2>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Analyzing context, identifying purpose, and preparing your personalized experience.
           </p>
-          <div className="inline-flex items-center gap-2 rounded-lg bg-secondary px-3 py-1.5">
-            <FileText className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="font-mono text-sm text-muted-foreground">{fileName}</span>
-          </div>
         </div>
 
         {/* Progress bar */}
         <div className="mb-8">
-          <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
-            <span>Analyzing</span>
-            <span>{Math.round(progress)}%</span>
-          </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
             <div
-              className="h-full rounded-full bg-primary transition-all duration-150 ease-out"
+              className="h-full rounded-full bg-primary transition-all duration-100 ease-out"
               style={{ width: `${progress}%` }}
             />
           </div>
         </div>
 
-        {/* Steps list */}
-        <div className="space-y-3">
+        {/* Steps - minimal and clean */}
+        <div className="space-y-2">
           {PARSING_STEPS.map((step, i) => {
             const isComplete = i < currentStep
             const isActive = i === currentStep
             return (
               <div
                 key={step.label}
-                className={`flex items-center gap-3 rounded-xl px-4 py-3.5 transition-all duration-300 ${
+                className={`flex items-center gap-3 rounded-xl px-4 py-3 transition-all duration-300 ${
                   isActive
                     ? "bg-card shadow-sm border border-border"
                     : isComplete
-                    ? "opacity-60"
-                    : "opacity-30"
+                    ? "opacity-50"
+                    : "opacity-25"
                 }`}
               >
                 <div
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-medium transition-all ${
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-all ${
                     isComplete
                       ? "bg-success text-success-foreground"
                       : isActive
@@ -109,28 +102,33 @@ export function ParsingScreen({ fileName, onComplete }: ParsingScreenProps) {
                   }`}
                 >
                   {isComplete ? (
-                    <Check className="h-4 w-4" />
+                    <Check className="h-3.5 w-3.5" />
                   ) : isActive ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    i + 1
+                    <span className="text-xs">{i + 1}</span>
                   )}
                 </div>
-                <span
-                  className={`text-sm font-medium ${
-                    isActive ? "text-foreground" : "text-muted-foreground"
-                  }`}
-                >
-                  {step.label}
-                </span>
+                <div>
+                  <span className={`text-sm font-medium ${isActive ? "text-foreground" : "text-muted-foreground"}`}>
+                    {step.label}
+                  </span>
+                  {isActive && step.detail && (
+                    <p className="mt-0.5 text-xs text-muted-foreground">{step.detail}</p>
+                  )}
+                </div>
               </div>
             )
           })}
         </div>
 
-        <p className="mt-8 text-center text-xs text-muted-foreground">
-          Your document is processed locally and encrypted end-to-end.
-        </p>
+        {/* File badge */}
+        <div className="mt-8 flex justify-center">
+          <div className="inline-flex items-center gap-2 rounded-lg bg-secondary/80 px-3 py-1.5">
+            <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+            <span className="font-mono text-xs text-muted-foreground">{fileName}</span>
+          </div>
+        </div>
       </div>
     </div>
   )

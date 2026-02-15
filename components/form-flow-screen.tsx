@@ -13,6 +13,7 @@ import {
   Building,
   Check,
   Info,
+  HelpCircle,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { MOCK_FORM_STEPS } from "@/lib/mock-form-data"
@@ -37,6 +38,7 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
   const [currentStep, setCurrentStep] = useState(0)
   const [formValues, setFormValues] = useState<Record<string, string>>({})
   const [qaOpen, setQaOpen] = useState(false)
+  const [showWhy, setShowWhy] = useState(false)
 
   const step = MOCK_FORM_STEPS[currentStep]
   const totalSteps = MOCK_FORM_STEPS.length
@@ -47,6 +49,7 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
   }
 
   const handleNext = () => {
+    setShowWhy(false)
     if (currentStep < totalSteps - 1) {
       setCurrentStep((s) => s + 1)
     } else {
@@ -55,6 +58,7 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
   }
 
   const handleBack = () => {
+    setShowWhy(false)
     if (currentStep > 0) setCurrentStep((s) => s - 1)
   }
 
@@ -62,7 +66,7 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      {/* Top nav bar */}
+      {/* Top nav */}
       <header className="sticky top-0 z-40 border-b border-border bg-card/80 backdrop-blur-lg">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3 md:px-6">
           <div className="flex items-center gap-3">
@@ -75,10 +79,10 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
             </div>
           </div>
           <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground">
-            {currentStep + 1} / {totalSteps}
+            Step {currentStep + 1} of {totalSteps}
           </span>
         </div>
-        {/* Progress bar */}
+        {/* Progress */}
         <div className="h-1 bg-secondary">
           <div
             className="h-full rounded-r-full bg-primary transition-all duration-500 ease-out"
@@ -87,11 +91,11 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
         </div>
       </header>
 
-      {/* Main content */}
+      {/* Main */}
       <main className="flex-1">
         <div className="mx-auto max-w-xl px-4 py-8 md:px-6 md:py-12">
-          {/* Step pills - compact */}
-          <div className="mb-8 flex items-center gap-1.5 overflow-x-auto pb-1">
+          {/* Step dots */}
+          <div className="mb-8 flex items-center gap-1.5">
             {MOCK_FORM_STEPS.map((s, i) => {
               const isActive = i === currentStep
               const isComplete = i < currentStep
@@ -101,32 +105,31 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
                   onClick={() => i <= currentStep && setCurrentStep(i)}
                   disabled={i > currentStep}
                   aria-label={`Step ${i + 1}: ${s.title}`}
-                  className={`flex h-2 shrink-0 rounded-full transition-all duration-300 ${
+                  className={`flex shrink-0 rounded-full transition-all duration-300 ${
                     isActive
-                      ? "w-8 bg-primary"
+                      ? "h-2 w-8 bg-primary"
                       : isComplete
-                      ? "w-5 bg-success cursor-pointer"
-                      : "w-5 bg-border cursor-not-allowed"
+                      ? "h-2 w-5 bg-success cursor-pointer"
+                      : "h-2 w-5 bg-border cursor-not-allowed"
                   }`}
                 />
               )
             })}
           </div>
 
-          {/* Step header with context */}
-          <div className="mb-6 animate-fade-in" key={step.id}>
-            <div className="mb-2 flex items-center gap-2">
-              <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
-                {step.subtitle}
-              </span>
-            </div>
-            <div className="flex items-start gap-3.5 mb-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <StepIcon className="h-5 w-5" />
+          {/* Step header */}
+          <div className="mb-6" key={step.id}>
+            <span className="mb-3 inline-block rounded-md bg-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
+              {step.subtitle}
+            </span>
+
+            <div className="flex items-start gap-4 mb-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <StepIcon className="h-5.5 w-5.5" />
               </div>
-              <div>
-                <h2 className="text-xl font-bold text-foreground">{step.title}</h2>
-                <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
+              <div className="pt-0.5">
+                <h2 className="text-xl font-bold text-foreground leading-tight">{step.title}</h2>
+                <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
                   {step.description}
                 </p>
               </div>
@@ -134,16 +137,34 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
 
             {/* Context note */}
             {step.contextNote && (
-              <div className="flex items-start gap-2.5 rounded-xl border border-primary/15 bg-primary/[0.03] px-4 py-3">
+              <div className="flex items-start gap-2.5 rounded-xl border border-primary/15 bg-primary/[0.03] px-4 py-3 mb-3">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {step.contextNote}
                 </p>
               </div>
             )}
+
+            {/* Why we ask - collapsible */}
+            {step.whyWeAsk && (
+              <button
+                onClick={() => setShowWhy(!showWhy)}
+                className="flex items-center gap-1.5 text-xs font-medium text-primary/70 hover:text-primary transition-colors"
+              >
+                <HelpCircle className="h-3 w-3" />
+                {showWhy ? "Hide explanation" : "Why do we ask this?"}
+              </button>
+            )}
+            {showWhy && step.whyWeAsk && (
+              <div className="mt-2 animate-fade-in rounded-xl bg-secondary/60 px-4 py-3">
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {step.whyWeAsk}
+                </p>
+              </div>
+            )}
           </div>
 
-          {/* Form fields */}
+          {/* Form card */}
           <div
             className="mb-8 rounded-2xl border border-border bg-card p-6 shadow-sm md:p-8"
             key={`form-${step.id}`}
