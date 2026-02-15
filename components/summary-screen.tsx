@@ -108,8 +108,7 @@ export function SummaryScreen({ values, onEdit, onExport }: SummaryScreenProps) 
               return (
                 <div
                   key={step.id}
-                  className="animate-fade-in overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
-                  style={{ animationDelay: `${stepIdx * 80}ms` }}
+                  className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
                 >
                   <div className="flex items-center gap-3 border-b border-border bg-secondary/30 px-5 py-3">
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -139,7 +138,7 @@ export function SummaryScreen({ values, onEdit, onExport }: SummaryScreenProps) 
           </div>
 
           {/* Export section */}
-          <div className="mt-8 animate-fade-in" style={{ animationDelay: "500ms" }}>
+          <div className="mt-8">
             {exported ? (
               <div className="rounded-2xl border border-success/30 bg-success/5 p-6 text-center">
                 <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-success text-success-foreground">

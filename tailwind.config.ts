@@ -85,11 +85,11 @@ const config: Config = {
           to: { height: '0' },
         },
         'fade-in': {
-          from: { opacity: '0', transform: 'translateY(8px)' },
+          from: { opacity: '0.6', transform: 'translateY(4px)' },
           to: { opacity: '1', transform: 'translateY(0)' },
         },
         'slide-up': {
-          from: { opacity: '0', transform: 'translateY(16px)' },
+          from: { opacity: '0.5', transform: 'translateY(8px)' },
           to: { opacity: '1', transform: 'translateY(0)' },
         },
         'pulse-ring': {
@@ -104,8 +104,8 @@ const config: Config = {
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
-        'fade-in': 'fade-in 0.4s ease-out forwards',
-        'slide-up': 'slide-up 0.5s ease-out forwards',
+        'fade-in': 'fade-in 0.3s ease-out',
+        'slide-up': 'slide-up 0.4s ease-out',
         'pulse-ring': 'pulse-ring 1.5s ease-out infinite',
         'scan-line': 'scan-line 2s ease-in-out infinite alternate',
       },
