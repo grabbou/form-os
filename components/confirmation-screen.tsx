@@ -5,7 +5,6 @@ import {
   Clock,
   CheckCircle2,
   ArrowRight,
-  ListChecks,
   Info,
   Sparkles,
 } from "lucide-react"
@@ -30,7 +29,7 @@ export function ConfirmationScreen({ onProceed }: ConfirmationScreenProps) {
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed">
             We have tailored each step to your specific situation with
-            plain-language explanations and contextual help.
+            plain-language guidance and contextual help.
           </p>
         </div>
 
@@ -60,46 +59,17 @@ export function ConfirmationScreen({ onProceed }: ConfirmationScreenProps) {
           <div className="border-b border-border/60 px-6 py-4">
             <div className="flex items-start gap-3">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              <div>
-                <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Purpose
-                </p>
-                <p className="text-sm leading-relaxed text-foreground">
-                  {DETECTED_FORM.purpose}
-                </p>
-              </div>
+              <p className="text-sm leading-relaxed text-foreground">
+                {DETECTED_FORM.purpose}
+              </p>
             </div>
           </div>
 
-          {/* Stats */}
-          <div className="grid grid-cols-3 divide-x divide-border/60">
-            <div className="px-5 py-4 text-center">
-              <div className="mb-1 flex items-center justify-center text-muted-foreground">
-                <ListChecks className="h-3.5 w-3.5" />
-              </div>
-              <p className="text-lg font-bold text-foreground">
-                {DETECTED_FORM.detectedFields}
-              </p>
-              <p className="text-xs text-muted-foreground">Fields</p>
-            </div>
-            <div className="px-5 py-4 text-center">
-              <div className="mb-1 flex items-center justify-center text-muted-foreground">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-              </div>
-              <p className="text-lg font-bold text-foreground">
-                {DETECTED_FORM.requiredFields}
-              </p>
-              <p className="text-xs text-muted-foreground">Required</p>
-            </div>
-            <div className="px-5 py-4 text-center">
-              <div className="mb-1 flex items-center justify-center text-muted-foreground">
-                <Clock className="h-3.5 w-3.5" />
-              </div>
-              <p className="text-lg font-bold text-foreground">
-                {DETECTED_FORM.estimatedTime}
-              </p>
-              <p className="text-xs text-muted-foreground">Est. Time</p>
-            </div>
+          {/* Estimated time -- the only stat, since field count is dynamic */}
+          <div className="flex items-center justify-center gap-2 px-6 py-4">
+            <Clock className="h-4 w-4 text-muted-foreground" />
+            <span className="text-sm text-muted-foreground">Estimated time:</span>
+            <span className="text-sm font-semibold text-foreground">{DETECTED_FORM.estimatedTime}</span>
           </div>
         </div>
 
@@ -120,13 +90,14 @@ export function ConfirmationScreen({ onProceed }: ConfirmationScreenProps) {
           </ul>
         </div>
 
-        {/* Personalization note */}
+        {/* AI note */}
         <div className="mb-8 flex items-start gap-3 rounded-xl border border-primary/15 bg-primary/[0.03] px-5 py-3.5">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Each step includes an{" "}
+            Steps adapt as you go -- some answers may unlock follow-up
+            questions. An{" "}
             <span className="font-medium text-foreground">AI assistant</span>{" "}
-            you can ask questions at any point during filling.
+            is available at every step.
           </p>
         </div>
 
@@ -141,7 +112,7 @@ export function ConfirmationScreen({ onProceed }: ConfirmationScreenProps) {
             <ArrowRight className="h-4 w-4" />
           </Button>
           <p className="mt-3 text-xs text-muted-foreground">
-            You can edit any field and ask questions at every step.
+            You can edit any answer and go back at any time.
           </p>
         </div>
       </div>

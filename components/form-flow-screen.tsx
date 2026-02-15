@@ -41,8 +41,8 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
   const [showWhy, setShowWhy] = useState(false)
 
   const step = MOCK_FORM_STEPS[currentStep]
-  const totalSteps = MOCK_FORM_STEPS.length
-  const progressPercent = ((currentStep + 1) / totalSteps) * 100
+  const completedSteps = currentStep
+  const isLastKnownStep = currentStep === MOCK_FORM_STEPS.length - 1
 
   const handleFieldChange = (fieldId: string, value: string) => {
     setFormValues((prev) => ({ ...prev, [fieldId]: value }))
@@ -50,7 +50,7 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
 
   const handleNext = () => {
     setShowWhy(false)
-    if (currentStep < totalSteps - 1) {
+    if (currentStep < MOCK_FORM_STEPS.length - 1) {
       setCurrentStep((s) => s + 1)
     } else {
       onComplete(formValues)
@@ -78,15 +78,24 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
               <p className="text-xs text-muted-foreground">IRS Tax Identification</p>
             </div>
           </div>
-          <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground">
-            Step {currentStep + 1} of {totalSteps}
-          </span>
+          {/* Dynamic progress: shows completed count, no fixed total */}
+          <div className="flex items-center gap-2">
+            {completedSteps > 0 && (
+              <span className="flex items-center gap-1 text-xs text-success font-medium">
+                <Check className="h-3 w-3" />
+                {completedSteps} done
+              </span>
+            )}
+            <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground">
+              {step.subtitle}
+            </span>
+          </div>
         </div>
-        {/* Progress */}
+        {/* Soft progress bar: indeterminate-style, grows but doesn't promise a total */}
         <div className="h-1 bg-secondary">
           <div
-            className="h-full rounded-r-full bg-primary transition-all duration-500 ease-out"
-            style={{ width: `${progressPercent}%` }}
+            className="h-full rounded-r-full bg-primary transition-all duration-700 ease-out"
+            style={{ width: isLastKnownStep ? "95%" : `${Math.min(15 + completedSteps * 18, 85)}%` }}
           />
         </div>
       </header>
@@ -94,28 +103,30 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
       {/* Main */}
       <main className="flex-1">
         <div className="mx-auto max-w-xl px-4 py-8 md:px-6 md:py-12">
-          {/* Step dots */}
-          <div className="mb-8 flex items-center gap-1.5">
-            {MOCK_FORM_STEPS.map((s, i) => {
-              const isActive = i === currentStep
-              const isComplete = i < currentStep
-              return (
-                <button
-                  key={s.id}
-                  onClick={() => i <= currentStep && setCurrentStep(i)}
-                  disabled={i > currentStep}
-                  aria-label={`Step ${i + 1}: ${s.title}`}
-                  className={`flex shrink-0 rounded-full transition-all duration-300 ${
-                    isActive
-                      ? "h-2 w-8 bg-primary"
-                      : isComplete
-                      ? "h-2 w-5 bg-success cursor-pointer"
-                      : "h-2 w-5 bg-border cursor-not-allowed"
-                  }`}
-                />
-              )
-            })}
-          </div>
+          {/* Completed step breadcrumb chips */}
+          {completedSteps > 0 && (
+            <div className="mb-6 flex flex-wrap items-center gap-2">
+              {MOCK_FORM_STEPS.slice(0, completedSteps).map((s, i) => {
+                const Ic = ICON_MAP[s.icon] || FileText
+                return (
+                  <button
+                    key={s.id}
+                    onClick={() => { setCurrentStep(i); setShowWhy(false) }}
+                    className="flex items-center gap-1.5 rounded-full border border-success/20 bg-success/5 px-2.5 py-1 text-xs font-medium text-success transition-colors hover:bg-success/10"
+                  >
+                    <Ic className="h-3 w-3" />
+                    {s.title.length > 24 ? s.title.slice(0, 22) + "..." : s.title}
+                    <Check className="h-3 w-3" />
+                  </button>
+                )
+              })}
+              {/* Active indicator */}
+              <span className="flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+                <StepIcon className="h-3 w-3" />
+                Current
+              </span>
+            </div>
+          )}
 
           {/* Step header */}
           <div className="mb-6" key={step.id}>
@@ -188,7 +199,7 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
               Back
             </Button>
             <Button onClick={handleNext} className="gap-2 px-6">
-              {currentStep === totalSteps - 1 ? (
+              {isLastKnownStep ? (
                 <>
                   Review & Submit
                   <Check className="h-4 w-4" />
