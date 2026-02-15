@@ -125,7 +125,7 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
 
             <div className="flex items-start gap-4 mb-3">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <StepIcon className="h-5.5 w-5.5" />
+                <StepIcon className="h-5 w-5" />
               </div>
               <div className="pt-0.5">
                 <h2 className="text-xl font-bold text-foreground leading-tight">{step.title}</h2>
