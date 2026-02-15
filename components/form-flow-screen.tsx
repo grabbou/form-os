@@ -64,7 +64,16 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
   }
 
   const goToStep = (idx: number) => {
-    if (idx <= currentStep) {
+    if (idx < currentStep) {
+      // Revert: clear form values for all steps after the target
+      const fieldsToClear = MOCK_FORM_STEPS.slice(idx + 1).flatMap((s) =>
+        s.fields.map((f) => f.id)
+      )
+      setFormValues((prev) => {
+        const next = { ...prev }
+        fieldsToClear.forEach((id) => delete next[id])
+        return next
+      })
       setCurrentStep(idx)
       setShowWhy(false)
       setMobileNavOpen(false)
@@ -89,53 +98,68 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
 
         <nav className="flex-1 overflow-y-auto px-3 py-4">
           <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Sections</p>
-          <ul className="flex flex-col gap-1">
-            {MOCK_FORM_STEPS.map((s, i) => {
-              const Ic = ICON_MAP[s.icon] || FileText
-              const isCurrent = i === currentStep
-              const isCompleted = i < currentStep
-              const isFuture = i > currentStep
+          <div className="relative">
+            <ul className="flex flex-col gap-1">
+              {MOCK_FORM_STEPS.map((s, i) => {
+                const Ic = ICON_MAP[s.icon] || FileText
+                const isCurrent = i === currentStep
+                const isCompleted = i < currentStep
+                const isFuture = i > currentStep
 
-              return (
-                <li key={s.id}>
-                  <button
-                    onClick={() => goToStep(i)}
-                    disabled={isFuture}
-                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
-                      isCurrent
-                        ? "bg-primary/10 text-primary"
-                        : isCompleted
-                          ? "text-foreground hover:bg-secondary/80 cursor-pointer"
-                          : "text-muted-foreground/50 cursor-not-allowed"
-                    }`}
-                  >
-                    <div
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${
+                return (
+                  <li key={s.id}>
+                    <button
+                      onClick={() => goToStep(i)}
+                      disabled={isFuture}
+                      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
                         isCurrent
-                          ? "bg-primary text-primary-foreground"
+                          ? "bg-primary/10 text-primary"
                           : isCompleted
-                            ? "bg-success/10 text-success"
-                            : "bg-secondary text-muted-foreground/40"
+                            ? "text-foreground hover:bg-secondary/80 cursor-pointer"
+                            : "text-muted-foreground/40 cursor-default"
                       }`}
                     >
-                      {isCompleted ? <Check className="h-3.5 w-3.5" /> : <Ic className="h-3.5 w-3.5" />}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className={`text-sm leading-snug truncate ${isCurrent ? "font-semibold" : isCompleted ? "font-medium" : ""}`}>
-                        {s.title}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground truncate">{s.subtitle}</p>
-                    </div>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
+                      <div
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors ${
+                          isCurrent
+                            ? "bg-primary text-primary-foreground"
+                            : isCompleted
+                              ? "bg-success/10 text-success"
+                              : "bg-secondary/60 text-muted-foreground/25"
+                        }`}
+                      >
+                        {isCompleted ? <Check className="h-3.5 w-3.5" /> : <Ic className="h-3.5 w-3.5" />}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className={`text-sm leading-snug truncate ${isCurrent ? "font-semibold" : isCompleted ? "font-medium" : "font-normal"}`}>
+                          {s.title}
+                        </p>
+                        {(isCurrent || isCompleted) && (
+                          <p className="text-[11px] text-muted-foreground truncate">{s.subtitle}</p>
+                        )}
+                      </div>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
 
-          {/* Subtle hint that more may appear */}
+            {/* Gradient fade over future steps */}
+            {currentStep < MOCK_FORM_STEPS.length - 1 && (
+              <div
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-10"
+                style={{
+                  height: `${Math.max(0, ((MOCK_FORM_STEPS.length - 1 - currentStep) / MOCK_FORM_STEPS.length) * 100)}%`,
+                  background: "linear-gradient(to bottom, transparent 0%, hsl(var(--card)) 85%)",
+                }}
+              />
+            )}
+          </div>
+
+          {/* Subtle hint */}
           <div className="mt-4 flex items-center gap-2 px-2">
             <div className="h-px flex-1 bg-border" />
-            <span className="text-[10px] text-muted-foreground/60">Sections may adapt</span>
+            <span className="text-[10px] text-muted-foreground/50">Adapts as you go</span>
             <div className="h-px flex-1 bg-border" />
           </div>
         </nav>
@@ -164,7 +188,7 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
 
           {/* Mobile dropdown nav */}
           {mobileNavOpen && (
-            <div className="border-t border-border bg-card px-3 py-2">
+            <div className="relative border-t border-border bg-card px-3 py-2">
               {MOCK_FORM_STEPS.map((s, i) => {
                 const Ic = ICON_MAP[s.icon] || FileText
                 const isCurrent = i === currentStep
@@ -181,7 +205,7 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
                         ? "bg-primary/10 text-primary"
                         : isCompleted
                           ? "text-foreground hover:bg-secondary/80"
-                          : "text-muted-foreground/40 cursor-not-allowed"
+                          : "text-muted-foreground/30 cursor-default"
                     }`}
                   >
                     <div
@@ -190,17 +214,28 @@ export function FormFlowScreen({ onComplete }: FormFlowScreenProps) {
                           ? "bg-primary text-primary-foreground"
                           : isCompleted
                             ? "bg-success/10 text-success"
-                            : "bg-secondary text-muted-foreground/30"
+                            : "bg-secondary/60 text-muted-foreground/20"
                       }`}
                     >
                       {isCompleted ? <Check className="h-3 w-3" /> : <Ic className="h-3 w-3" />}
                     </div>
-                    <span className={`text-sm truncate ${isCurrent ? "font-semibold" : isCompleted ? "font-medium" : ""}`}>
+                    <span className={`text-sm truncate ${isCurrent ? "font-semibold" : isCompleted ? "font-medium" : "font-normal"}`}>
                       {s.title}
                     </span>
                   </button>
                 )
               })}
+
+              {/* Gradient fade for mobile too */}
+              {currentStep < MOCK_FORM_STEPS.length - 1 && (
+                <div
+                  className="pointer-events-none absolute inset-x-0 bottom-0 z-10 rounded-b-lg"
+                  style={{
+                    height: `${Math.max(0, ((MOCK_FORM_STEPS.length - 1 - currentStep) / MOCK_FORM_STEPS.length) * 90)}%`,
+                    background: "linear-gradient(to bottom, transparent 0%, hsl(var(--card)) 90%)",
+                  }}
+                />
+              )}
             </div>
           )}
         </header>
