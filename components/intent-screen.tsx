@@ -8,6 +8,7 @@ import {
   Briefcase,
   Landmark,
   PenLine,
+  Building2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -74,7 +75,7 @@ export function IntentScreen({ onConfirm }: IntentScreenProps) {
         </div>
 
         {/* Intent options */}
-        <div className="mb-6 space-y-3">
+        <div className="mb-5 space-y-2.5">
           {INTENT_OPTIONS.map((option) => {
             const isSelected = selected === option.id
             return (
@@ -82,10 +83,10 @@ export function IntentScreen({ onConfirm }: IntentScreenProps) {
                 key={option.id}
                 type="button"
                 onClick={() => setSelected(option.id)}
-                className={`group flex w-full items-start gap-4 rounded-2xl border px-5 py-4 text-left transition-all ${
+                className={`group flex w-full items-start gap-4 rounded-xl border px-5 py-4 text-left transition-all ${
                   isSelected
-                    ? "border-primary bg-primary/[0.04] shadow-sm ring-1 ring-primary/20"
-                    : "border-border bg-card hover:border-primary/30 hover:bg-secondary/40"
+                    ? "border-primary/40 bg-primary/[0.04] shadow-sm"
+                    : "border-border/70 bg-card hover:border-border hover:bg-secondary/30"
                 }`}
               >
                 {/* Radio indicator */}
@@ -94,7 +95,7 @@ export function IntentScreen({ onConfirm }: IntentScreenProps) {
                     className={`flex h-[18px] w-[18px] items-center justify-center rounded-full border-2 transition-colors ${
                       isSelected
                         ? "border-primary"
-                        : "border-muted-foreground/30 group-hover:border-muted-foreground/50"
+                        : "border-muted-foreground/25 group-hover:border-muted-foreground/40"
                     }`}
                   >
                     {isSelected && (
@@ -105,10 +106,10 @@ export function IntentScreen({ onConfirm }: IntentScreenProps) {
 
                 {/* Icon */}
                 <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors ${
                     isSelected
                       ? "bg-primary/10 text-primary"
-                      : "bg-secondary text-muted-foreground group-hover:text-foreground"
+                      : "bg-secondary/60 text-muted-foreground group-hover:text-foreground"
                   }`}
                 >
                   {option.icon}
@@ -116,11 +117,7 @@ export function IntentScreen({ onConfirm }: IntentScreenProps) {
 
                 {/* Text */}
                 <div className="min-w-0 flex-1">
-                  <p
-                    className={`text-sm font-semibold leading-snug transition-colors ${
-                      isSelected ? "text-foreground" : "text-foreground"
-                    }`}
-                  >
+                  <p className="text-sm font-semibold leading-snug text-foreground">
                     {option.label}
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
@@ -132,9 +129,20 @@ export function IntentScreen({ onConfirm }: IntentScreenProps) {
           })}
         </div>
 
+        {/* Context hint -- moved from confirmation screen */}
+        <div className="mb-4 flex items-center gap-3 rounded-xl border border-border/60 bg-card px-5 py-3.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
+            <Building2 className="h-4 w-4" />
+          </div>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            <span className="font-medium text-foreground">Likely requested by your employer or client.</span>{" "}
+            Companies use the W-9 before issuing your first payment or at the start of a fiscal year.
+          </p>
+        </div>
+
         {/* Custom instructions textarea */}
-        <div className="mb-8 rounded-2xl border border-border bg-card px-5 py-4 shadow-sm">
-          <div className="mb-3 flex items-center gap-2">
+        <div className="mb-8 rounded-xl border border-border/60 bg-card px-5 py-4">
+          <div className="mb-2.5 flex items-center gap-2">
             <FileText className="h-4 w-4 text-muted-foreground" />
             <p className="text-sm font-medium text-foreground">
               Anything else we should know?
@@ -144,7 +152,7 @@ export function IntentScreen({ onConfirm }: IntentScreenProps) {
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="e.g. I only need to update my address, the rest is the same as last year..."
-            className="min-h-[80px] resize-none border-0 bg-secondary/40 text-sm placeholder:text-muted-foreground/60 focus-visible:ring-1 focus-visible:ring-primary/30"
+            className="min-h-[72px] resize-none rounded-lg border-border/50 bg-secondary/30 text-sm placeholder:text-muted-foreground/50 focus-visible:ring-1 focus-visible:ring-primary/30"
           />
           <p className="mt-2 text-xs text-muted-foreground">
             Optional. This helps us skip fields you do not need and pre-fill
@@ -157,7 +165,7 @@ export function IntentScreen({ onConfirm }: IntentScreenProps) {
           <Button
             onClick={() => onConfirm(selected, notes)}
             size="lg"
-            className="gap-2.5 px-8 text-base"
+            className="gap-2.5 rounded-xl px-8 text-base"
           >
             Confirm and continue
             <ArrowRight className="h-4 w-4" />

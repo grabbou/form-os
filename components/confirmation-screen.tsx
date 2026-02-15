@@ -5,7 +5,6 @@ import {
   Clock,
   CheckCircle2,
   ArrowRight,
-  Building2,
   ListChecks,
   Info,
   Sparkles,
@@ -27,17 +26,18 @@ export function ConfirmationScreen({ onProceed }: ConfirmationScreenProps) {
             <CheckCircle2 className="h-7 w-7 text-success" />
           </div>
           <h1 className="mb-2 text-2xl font-bold text-foreground text-balance">
-            We identified your document
+            Your personalized flow is ready
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Here is what we found. Confirm the details below to start your personalized fill experience.
+            We have tailored each step to your specific situation with
+            plain-language explanations and contextual help.
           </p>
         </div>
 
         {/* Form identity card */}
-        <div className="mb-4 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <div className="mb-6 overflow-hidden rounded-xl border border-border/70 bg-card">
           {/* Header */}
-          <div className="flex items-start gap-4 border-b border-border bg-secondary/30 px-6 py-5">
+          <div className="flex items-start gap-4 border-b border-border/60 bg-secondary/20 px-6 py-5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <FileText className="h-6 w-6" />
             </div>
@@ -46,7 +46,9 @@ export function ConfirmationScreen({ onProceed }: ConfirmationScreenProps) {
                 <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">
                   {DETECTED_FORM.formCode}
                 </span>
-                <span className="text-xs text-muted-foreground">{DETECTED_FORM.issuer}</span>
+                <span className="text-xs text-muted-foreground">
+                  {DETECTED_FORM.issuer}
+                </span>
               </div>
               <h2 className="text-base font-semibold text-foreground leading-snug">
                 {DETECTED_FORM.formType}
@@ -55,96 +57,86 @@ export function ConfirmationScreen({ onProceed }: ConfirmationScreenProps) {
           </div>
 
           {/* Purpose */}
-          <div className="border-b border-border px-6 py-4">
+          <div className="border-b border-border/60 px-6 py-4">
             <div className="flex items-start gap-3">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <div>
                 <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Purpose
                 </p>
-                <p className="text-sm leading-relaxed text-foreground">{DETECTED_FORM.purpose}</p>
+                <p className="text-sm leading-relaxed text-foreground">
+                  {DETECTED_FORM.purpose}
+                </p>
               </div>
             </div>
           </div>
 
           {/* Stats */}
-          <div className="grid grid-cols-3 divide-x divide-border border-b border-border">
+          <div className="grid grid-cols-3 divide-x divide-border/60">
             <div className="px-5 py-4 text-center">
               <div className="mb-1 flex items-center justify-center text-muted-foreground">
                 <ListChecks className="h-3.5 w-3.5" />
               </div>
-              <p className="text-lg font-bold text-foreground">{DETECTED_FORM.detectedFields}</p>
+              <p className="text-lg font-bold text-foreground">
+                {DETECTED_FORM.detectedFields}
+              </p>
               <p className="text-xs text-muted-foreground">Fields</p>
             </div>
             <div className="px-5 py-4 text-center">
               <div className="mb-1 flex items-center justify-center text-muted-foreground">
                 <CheckCircle2 className="h-3.5 w-3.5" />
               </div>
-              <p className="text-lg font-bold text-foreground">{DETECTED_FORM.requiredFields}</p>
+              <p className="text-lg font-bold text-foreground">
+                {DETECTED_FORM.requiredFields}
+              </p>
               <p className="text-xs text-muted-foreground">Required</p>
             </div>
             <div className="px-5 py-4 text-center">
               <div className="mb-1 flex items-center justify-center text-muted-foreground">
                 <Clock className="h-3.5 w-3.5" />
               </div>
-              <p className="text-lg font-bold text-foreground">{DETECTED_FORM.estimatedTime}</p>
+              <p className="text-lg font-bold text-foreground">
+                {DETECTED_FORM.estimatedTime}
+              </p>
               <p className="text-xs text-muted-foreground">Est. Time</p>
             </div>
           </div>
-
-          {/* Key requirements */}
-          <div className="px-6 py-5">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              You will need
-            </p>
-            <ul className="space-y-2.5">
-              {DETECTED_FORM.keyRequirements.map((req) => (
-                <li key={req} className="flex items-start gap-2.5">
-                  <div className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                  <span className="text-sm text-foreground leading-relaxed">{req}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
 
-        {/* Smart context hint */}
-        <div className="mb-4 rounded-2xl border border-border bg-card px-6 py-4 shadow-sm">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
-              <Building2 className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-foreground">
-                Likely requested by your employer or client
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Companies use the W-9 before issuing your first payment or at the start of a fiscal year.
-              </p>
-            </div>
-          </div>
+        {/* Key requirements */}
+        <div className="mb-6 rounded-xl border border-border/60 bg-card px-6 py-5">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            You will need
+          </p>
+          <ul className="space-y-2.5">
+            {DETECTED_FORM.keyRequirements.map((req) => (
+              <li key={req} className="flex items-start gap-2.5">
+                <div className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                <span className="text-sm text-foreground leading-relaxed">
+                  {req}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {/* Personalization hint */}
-        <div className="mb-8 rounded-2xl border border-primary/15 bg-primary/[0.03] px-6 py-4">
-          <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Sparkles className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-foreground">
-                We have prepared a personalized flow for you
-              </p>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Each step is tailored to this specific form with plain-language explanations, contextual help, and an AI assistant you can ask questions at any point.
-              </p>
-            </div>
-          </div>
+        {/* Personalization note */}
+        <div className="mb-8 flex items-start gap-3 rounded-xl border border-primary/15 bg-primary/[0.03] px-5 py-3.5">
+          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Each step includes an{" "}
+            <span className="font-medium text-foreground">AI assistant</span>{" "}
+            you can ask questions at any point during filling.
+          </p>
         </div>
 
         {/* CTA */}
         <div className="text-center">
-          <Button onClick={onProceed} size="lg" className="gap-2.5 px-8 text-base">
+          <Button
+            onClick={onProceed}
+            size="lg"
+            className="gap-2.5 rounded-xl px-8 text-base"
+          >
             Start Filling
             <ArrowRight className="h-4 w-4" />
           </Button>
