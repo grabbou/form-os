@@ -3,11 +3,12 @@
 import { useState, useCallback } from "react"
 import { UploadScreen } from "@/components/upload-screen"
 import { ParsingScreen } from "@/components/parsing-screen"
+import { IntentScreen } from "@/components/intent-screen"
 import { ConfirmationScreen } from "@/components/confirmation-screen"
 import { FormFlowScreen } from "@/components/form-flow-screen"
 import { SummaryScreen } from "@/components/summary-screen"
 
-type AppState = "upload" | "parsing" | "confirmation" | "form" | "summary"
+type AppState = "upload" | "parsing" | "intent" | "confirmation" | "form" | "summary"
 
 export default function Page() {
   const [state, setState] = useState<AppState>("upload")
@@ -20,6 +21,10 @@ export default function Page() {
   }, [])
 
   const handleParsingComplete = useCallback(() => {
+    setState("intent")
+  }, [])
+
+  const handleIntentConfirm = useCallback((_intentId: string, _notes: string) => {
     setState("confirmation")
   }, [])
 
@@ -45,6 +50,8 @@ export default function Page() {
       return <UploadScreen onUpload={handleUpload} />
     case "parsing":
       return <ParsingScreen fileName={fileName} onComplete={handleParsingComplete} />
+    case "intent":
+      return <IntentScreen onConfirm={handleIntentConfirm} />
     case "confirmation":
       return <ConfirmationScreen onProceed={handleConfirmProceed} />
     case "form":

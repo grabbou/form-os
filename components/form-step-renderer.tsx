@@ -33,11 +33,9 @@ export function FormStepRenderer({
 }: FormStepRendererProps) {
   return (
     <div className="space-y-6">
-      {fields.map((field, index) => (
+      {fields.map((field) => (
         <div
           key={field.id}
-          className="animate-fade-in"
-          style={{ animationDelay: `${index * 80}ms` }}
         >
           {field.type === "checkbox" ? (
             <label

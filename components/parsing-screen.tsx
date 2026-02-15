@@ -49,7 +49,7 @@ export function ParsingScreen({ fileName, onComplete }: ParsingScreenProps) {
       <div className="mx-auto w-full max-w-md animate-fade-in">
         {/* Animated icon */}
         <div className="relative mx-auto mb-10 flex h-24 w-24 items-center justify-center">
-          <div className="absolute inset-0 rounded-3xl bg-primary/8" />
+          <div className="absolute inset-0 rounded-3xl bg-primary/10" />
           <div className="absolute inset-0 rounded-3xl animate-pulse-ring border-2 border-primary/15" />
           <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
             <FileSearch className="h-7 w-7" />
