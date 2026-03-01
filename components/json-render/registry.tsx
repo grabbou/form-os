@@ -3,9 +3,10 @@
 import { Children, isValidElement, useEffect, useRef } from "react"
 import type { ComponentRegistry, ComponentRenderProps } from "@json-render/react"
 import { useBoundProp, useStateStore } from "@json-render/react"
-import { CheckCircle2, Sparkles } from "lucide-react"
+import { ArrowLeft, CheckCircle2, Sparkles } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { useInterviewNav } from "@/components/json-render/interview-nav-context"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -136,12 +137,24 @@ function AssistantMessage({
 function InterviewFooter({
   children,
 }: ComponentRenderProps<Record<string, never>>) {
+  const { canGoBack, isStreaming, onGoBack } = useInterviewNav()
+
   return (
     <footer
       data-interview-footer="true"
-      className="flex items-center justify-end gap-2"
+      className="flex items-center justify-between gap-2"
     >
-      {children}
+      <Button
+        type="button"
+        variant="outline"
+        onClick={onGoBack}
+        disabled={!canGoBack || isStreaming}
+        className={!canGoBack ? "invisible" : ""}
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back
+      </Button>
+      <div className="flex items-center gap-2">{children}</div>
     </footer>
   )
 }

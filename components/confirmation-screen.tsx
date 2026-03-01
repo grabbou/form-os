@@ -211,7 +211,7 @@ export function ConfirmationScreen({
             You can edit any answer and go back at any time.
           </p>
           <div className="mt-3">
-            <a href="/" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            <a href="/" className="text-sm text-muted-foreground underline-offset-4 hover:text-destructive hover:underline">
               Cancel
             </a>
           </div>
