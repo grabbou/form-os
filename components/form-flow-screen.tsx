@@ -1,11 +1,24 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
 import { JSONUIProvider, Renderer, useUIStream } from "@json-render/react"
 import { Loader2 } from "lucide-react"
 
 import type { InterviewFormStep } from "@/lib/ai/contracts"
 import { jsonRenderRegistry } from "@/components/json-render/registry"
+import { Button } from "@/components/ui/button"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 interface FormFlowScreenProps {
   sessionId: string
@@ -67,6 +80,7 @@ function mergeStepsToAnswers(steps: InterviewFormStep[]): Record<string, string>
 
 export function FormFlowScreen(props: FormFlowScreenProps) {
   const { sessionId, intent, errorMessage = "" } = props
+  const router = useRouter()
   const { spec, isStreaming, error, send } = useUIStream({ api: "/api/interview-step" })
   const formRef = useRef<HTMLFormElement>(null)
   const initialSteps = useMemo(() => props.initialInterviewSteps, [props.initialInterviewSteps])
@@ -129,6 +143,27 @@ export function FormFlowScreen(props: FormFlowScreenProps) {
               <p className="text-sm font-semibold text-foreground">Interview</p>
               <p className="text-xs text-muted-foreground">Intent: {intent}</p>
             </div>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+                  Cancel
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Cancel the interview?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Your progress will not be saved. You will be taken back to the home page.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Keep filling</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => router.push("/")}>
+                    Yes, cancel
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </header>
 

@@ -210,6 +210,11 @@ export function ConfirmationScreen({
           <p className="mt-3 text-xs text-muted-foreground">
             You can edit any answer and go back at any time.
           </p>
+          <div className="mt-3">
+            <a href="/" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+              Cancel
+            </a>
+          </div>
         </div>
       </div>
     </div>
