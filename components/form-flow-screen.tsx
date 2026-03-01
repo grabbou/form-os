@@ -71,7 +71,7 @@ export function FormFlowScreen(props: FormFlowScreenProps) {
   const formRef = useRef<HTMLFormElement>(null)
   const initialSteps = useMemo(() => props.initialInterviewSteps, [props.initialInterviewSteps])
 
-  const showInitialLoading = isStreaming && !spec
+  const showInitialLoading = isStreaming || !spec?.root
 
   useEffect(() => {
     void send("Initialize interview flow.", {

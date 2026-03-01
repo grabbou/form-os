@@ -16,7 +16,7 @@ import type { ConfirmationDetails } from "@/lib/ai/contracts"
 
 interface ConfirmationScreenProps {
   sessionId: string
-  onProceed: () => void
+  onProceed: () => Promise<void>
 }
 
 export function ConfirmationScreen({
@@ -25,6 +25,7 @@ export function ConfirmationScreen({
 }: ConfirmationScreenProps) {
   const [details, setDetails] = useState<ConfirmationDetails | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [isProceeding, setIsProceeding] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
   const [retryCount, setRetryCount] = useState(0)
 
@@ -186,13 +187,25 @@ export function ConfirmationScreen({
 
         <div className="text-center">
           <Button
-            onClick={onProceed}
+            onClick={async () => {
+              setIsProceeding(true)
+              await onProceed()
+            }}
             size="lg"
-            disabled={isLoading || !details}
+            disabled={isLoading || !details || isProceeding}
             className="gap-2.5 rounded-xl px-8 text-base"
           >
-            Start Filling
-            <ArrowRight className="h-4 w-4" />
+            {isProceeding ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Starting...
+              </>
+            ) : (
+              <>
+                Start Filling
+                <ArrowRight className="h-4 w-4" />
+              </>
+            )}
           </Button>
           <p className="mt-3 text-xs text-muted-foreground">
             You can edit any answer and go back at any time.
