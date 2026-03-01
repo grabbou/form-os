@@ -1,11 +1,25 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
 import { JSONUIProvider, Renderer, useUIStream } from "@json-render/react"
 import { Loader2 } from "lucide-react"
 
 import type { InterviewFormStep } from "@/lib/ai/contracts"
 import { jsonRenderRegistry } from "@/components/json-render/registry"
+import { InterviewNavContext } from "@/components/json-render/interview-nav-context"
+import { Button } from "@/components/ui/button"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 interface FormFlowScreenProps {
   sessionId: string
@@ -37,21 +51,6 @@ function normalizeFormData(value: unknown): Record<string, string> {
   return next
 }
 
-function normalizeInterviewSteps(value: unknown): InterviewFormStep[] | null {
-  if (!Array.isArray(value)) return null
-
-  return value.map((entry) => {
-    const step = entry as Record<string, unknown>
-    const formData = normalizeFormData(step.formData)
-    const assistantMessage =
-      typeof step.assistantMessage === "string" ? step.assistantMessage : ""
-
-    return {
-      formData,
-      assistantMessage,
-    }
-  })
-}
 
 function normalizeAssistantMessage(value: unknown): string {
   return typeof value === "string" ? value : ""
@@ -67,11 +66,15 @@ function mergeStepsToAnswers(steps: InterviewFormStep[]): Record<string, string>
 
 export function FormFlowScreen(props: FormFlowScreenProps) {
   const { sessionId, intent, errorMessage = "" } = props
+  const router = useRouter()
   const { spec, isStreaming, error, send } = useUIStream({ api: "/api/interview-step" })
   const formRef = useRef<HTMLFormElement>(null)
   const initialSteps = useMemo(() => props.initialInterviewSteps, [props.initialInterviewSteps])
+  const [completedSteps, setCompletedSteps] = useState<InterviewFormStep[]>([])
+  const completedStepsRef = useRef(completedSteps)
+  completedStepsRef.current = completedSteps
 
-  const showInitialLoading = isStreaming && !spec
+  const showInitialLoading = isStreaming || !spec?.root
 
   useEffect(() => {
     void send("Initialize interview flow.", {
@@ -89,19 +92,35 @@ export function FormFlowScreen(props: FormFlowScreenProps) {
     window.open(exportUrl, "_blank", "noopener,noreferrer")
   }, [isStreaming, sessionId])
 
-  const requestNextStep = async (params?: Record<string, unknown>,) => {
+  const requestNextStep = async (params?: Record<string, unknown>) => {
     if (isStreaming) return
     if (formRef.current && !formRef.current.reportValidity()) return
 
     const formData = normalizeFormData(params?.formData)
     const assistantMessage = normalizeAssistantMessage(params?.assistantMessage)
-    
+
+    setCompletedSteps(prev => [...prev, { formData, assistantMessage }])
     await send("Generate next interview step UI.", {
       sessionId,
       formData,
       assistantMessage,
     })
   }
+
+  const requestPreviousStep = useCallback(async () => {
+    if (isStreaming) return
+    const current = completedStepsRef.current
+    if (current.length === 0) return
+
+    const prevSteps = current.slice(0, -1)
+    setCompletedSteps(prevSteps)
+    await send("Go back to the previous step.", {
+      sessionId,
+      formData: {},
+      steps: [...initialSteps, ...prevSteps],
+      assistantMessage: "",
+    })
+  }, [initialSteps, isStreaming, send, sessionId])
 
   const handlers = {
     requestNextStep: async (params?: Record<string, unknown>) => {
@@ -113,6 +132,9 @@ export function FormFlowScreen(props: FormFlowScreenProps) {
   }
 
   return (
+    <InterviewNavContext.Provider
+      value={{ canGoBack: completedSteps.length > 0, isStreaming, onGoBack: requestPreviousStep }}
+    >
     <JSONUIProvider
       registry={jsonRenderRegistry}
       initialState={{
@@ -129,6 +151,30 @@ export function FormFlowScreen(props: FormFlowScreenProps) {
               <p className="text-sm font-semibold text-foreground">Interview</p>
               <p className="text-xs text-muted-foreground">Intent: {intent}</p>
             </div>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="ghost" size="sm" className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                  Cancel
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Cancel the interview?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Your progress will not be saved. You will be taken back to the home page.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Keep filling</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => router.push("/")}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    Yes, cancel
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </header>
 
@@ -174,5 +220,6 @@ export function FormFlowScreen(props: FormFlowScreenProps) {
         </main>
       </div>
     </JSONUIProvider>
+    </InterviewNavContext.Provider>
   )
 }
